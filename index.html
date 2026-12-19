@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GM Fashions Sales Report</title>
 
-    <link rel="icon" type="image/jpeg" href="./gm-logo.jpeg">
-    <link rel="shortcut icon" type="image/jpeg" href="./gm-logo.jpeg">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ed1c24'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial,sans-serif' font-size='28' font-weight='900' fill='%23ffffff'%3EGM%3C/text%3E%3C/svg%3E">
+    <link rel="alternate icon" type="image/jpeg" href="./gm-logo.jpeg?v=4">
+    <link rel="apple-touch-icon" href="./gm-logo.jpeg?v=4">
 
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Poppins:wght@600;700;800&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
     <style>
         :root {
@@ -63,7 +65,6 @@
             border-radius: 4px;
         }
 
-        /* ================= STYLISH SUB-HEADING IN EMPTY SPACE ================= */
         .stylish-report-title-wrap {
             margin: 18px auto 6px;
             display: inline-flex;
@@ -157,7 +158,7 @@
             padding: 0 15px;
         }
 
-        #report-section {
+        .report-panel {
             display: none;
             max-width: 1440px;
             margin: 20px auto 0;
@@ -176,7 +177,19 @@
             padding-bottom: 12px;
             border-bottom: 2px solid #eeeeee;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: space-between;
+        }
+
+        .panel-title-badge {
+            font-family: var(--font-fk);
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: #111111;
+            color: #ffffff;
         }
 
         .action-buttons {
@@ -302,7 +315,22 @@
 
         .print-btn:hover { background: #0b5ed7; }
 
-        /* ================= CENTER STORE & DATE FILTER BAR ================= */
+        .wa-copy-btn {
+            font-family: var(--font-fk);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+            padding: 9px 16px;
+            background: #25d366;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .wa-copy-btn:hover { background: #1da851; }
+
         .sales-filter-bar {
             display: flex;
             justify-content: center;
@@ -332,31 +360,25 @@
 
         .sales-store-box label {
             font-family: var(--font-heading);
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 800;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.5px;
             text-transform: uppercase;
             color: var(--brand-red);
         }
 
-        .sales-store-box select {
+        .sales-store-box select,
+        .sales-store-box input[type="text"] {
             font-family: var(--font-fk);
-            font-size: 26px;
-            font-weight: 800;
-            padding: 10px 18px;
-            min-width: 240px;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 8px 14px;
+            min-width: 190px;
             border: 2.5px solid var(--brand-dark);
             border-radius: 8px;
             background-color: #ffffff;
             color: var(--brand-dark);
-            cursor: pointer;
             box-shadow: 0 3px 0 var(--brand-dark);
-        }
-
-        .sales-store-box select:focus {
-            outline: none;
-            border-color: var(--brand-red);
-            box-shadow: 0 3px 0 var(--brand-red);
         }
 
         .sales-store-clear {
@@ -394,7 +416,7 @@
             border: none;
         }
 
-        /* ================= SALES REPORT STYLES (LARGER FONT + TARGETED COLUMN SIZES) ================= */
+        /* ================= SALES REPORT TABLE ================= */
         table.sales-sheet-table {
             width: auto;
             border-collapse: collapse;
@@ -412,148 +434,135 @@
             color: #000000;
             background: #ffffff;
             line-height: 1.25;
-            letter-spacing: 0;
         }
 
         table.sales-sheet-table tr.sales-banner-row th {
             text-align: center;
-            font-family: Calibri, 'Segoe UI', Arial, sans-serif;
             font-size: 28px;
             font-weight: 700;
-            letter-spacing: 0.2px;
             padding: 5px 8px;
             text-transform: uppercase;
-            background: #ffffff;
-            color: #000000;
         }
 
         table.sales-sheet-table tr.sales-col-header th {
-            font-family: Calibri, 'Segoe UI', Arial, sans-serif;
             font-size: 28px;
             font-weight: 700;
             text-align: left;
-            background: #ffffff;
-            color: #000000;
             position: sticky;
             top: 0;
             z-index: 2;
         }
 
-        table.sales-sheet-table td.align-left {
-            text-align: left;
-            font-family: Calibri, 'Segoe UI', Arial, sans-serif;
-            font-size: 28px;
-            font-weight: 400;
-        }
+        table.sales-sheet-table td.align-left { text-align: left; font-size: 28px; font-weight: 400; }
+        table.sales-sheet-table td.align-right { text-align: right; font-size: 28px; font-weight: 400; }
 
-        table.sales-sheet-table td.align-right {
-            text-align: right;
-            font-family: Calibri, 'Segoe UI', Arial, sans-serif;
-            font-size: 28px;
-            font-weight: 400;
-        }
-
-        /* 1. StoreName: compact ("konjam thericha poothum") */
-        table.sales-sheet-table th.col-StoreName,
-        table.sales-sheet-table td.col-StoreName {
-            width: 68px;
-            min-width: 64px;
-            max-width: 72px;
-            overflow: hidden;
-            text-overflow: clip;
-        }
-
-        /* 2. Cash & Card: wider ("konjam perusa veanum") */
-        table.sales-sheet-table th.col-Cash,
-        table.sales-sheet-table td.col-Cash,
-        table.sales-sheet-table th.col-Card,
-        table.sales-sheet-table td.col-Card {
-            width: 155px;
-            min-width: 145px;
-            max-width: 168px;
-            overflow: hidden;
-            text-overflow: clip;
-        }
-
-        table.sales-sheet-table th.col-CCNUsed,
-        table.sales-sheet-table td.col-CCNUsed {
-            width: 72px;
-            min-width: 68px;
-            max-width: 76px;
-            overflow: hidden;
-            text-overflow: clip;
-        }
-
-        table.sales-sheet-table th.col-CCNIssue,
-        table.sales-sheet-table td.col-CCNIssue {
-            width: 74px;
-            min-width: 70px;
-            max-width: 78px;
-            overflow: hidden;
-            text-overflow: clip;
-        }
-
-        table.sales-sheet-table th.col-PointsA,
-        table.sales-sheet-table td.col-PointsA {
-            width: 84px;
-            min-width: 78px;
-            max-width: 88px;
-            overflow: hidden;
-            text-overflow: clip;
-        }
-
-        table.sales-sheet-table th.col-PointsR,
-        table.sales-sheet-table td.col-PointsR {
-            width: 86px;
-            min-width: 80px;
-            max-width: 90px;
-            overflow: hidden;
-            text-overflow: clip;
-        }
-
-        /* 3. UserName & New Customer Type: compact ("chinnathu panni") */
-        table.sales-sheet-table th.col-UserName,
-        table.sales-sheet-table td.col-UserName {
-            width: 66px;
-            min-width: 62px;
-            max-width: 72px;
-            overflow: hidden;
-            text-overflow: clip;
-        }
-
-        table.sales-sheet-table th.col-MRPTotal,
-        table.sales-sheet-table td.col-MRPTotal {
-            width: 84px;
-            min-width: 78px;
-            max-width: 88px;
-            overflow: hidden;
-            text-overflow: clip;
-        }
-
-        table.sales-sheet-table th.col-NewCustomerType,
-        table.sales-sheet-table td.col-NewCustomerType {
-            width: 74px;
-            min-width: 70px;
-            max-width: 80px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: clip;
-        }
+        table.sales-sheet-table th.col-StoreName, table.sales-sheet-table td.col-StoreName { width: 68px; min-width: 64px; max-width: 72px; overflow: hidden; text-overflow: clip; font-weight: 700; }
+        table.sales-sheet-table th.col-Cash, table.sales-sheet-table td.col-Cash,
+        table.sales-sheet-table th.col-Card, table.sales-sheet-table td.col-Card { width: 155px; min-width: 145px; max-width: 168px; overflow: hidden; text-overflow: clip; }
+        table.sales-sheet-table th.col-CCNUsed, table.sales-sheet-table td.col-CCNUsed { width: 72px; min-width: 68px; max-width: 76px; overflow: hidden; text-overflow: clip; }
+        table.sales-sheet-table th.col-CCNIssue, table.sales-sheet-table td.col-CCNIssue { width: 74px; min-width: 70px; max-width: 78px; overflow: hidden; text-overflow: clip; }
+        table.sales-sheet-table th.col-PointsA, table.sales-sheet-table td.col-PointsA { width: 84px; min-width: 78px; max-width: 88px; overflow: hidden; text-overflow: clip; }
+        table.sales-sheet-table th.col-PointsR, table.sales-sheet-table td.col-PointsR { width: 86px; min-width: 80px; max-width: 90px; overflow: hidden; text-overflow: clip; }
+        table.sales-sheet-table th.col-UserName, table.sales-sheet-table td.col-UserName { width: 66px; min-width: 62px; max-width: 72px; overflow: hidden; text-overflow: clip; }
+        table.sales-sheet-table th.col-MRPTotal, table.sales-sheet-table td.col-MRPTotal { width: 84px; min-width: 78px; max-width: 88px; overflow: hidden; text-overflow: clip; }
+        table.sales-sheet-table th.col-NewCustomerType, table.sales-sheet-table td.col-NewCustomerType { width: 74px; min-width: 70px; max-width: 80px; overflow: hidden; text-overflow: clip; }
 
         table.sales-sheet-table tr.sales-total-row td {
-            font-family: Calibri, 'Segoe UI', Arial, sans-serif;
             font-size: 28px;
             font-weight: 700;
             border-top: 1.8px solid #000000;
             border-bottom: 1.8px solid #000000;
-            background: #ffffff;
-            color: #000000;
             position: sticky;
             bottom: 0;
             z-index: 2;
         }
 
-        /* ================= A4 1-PAGE PRINT FIT + LARGER FONT ================= */
+        /* ================= SUMMARY REPORT TABLE (CENTER ALIGNED + PHOTO STYLE) ================= */
+        .summary-sheet-frame {
+            display: inline-block;
+            background: #ffffff;
+            padding: 6px;
+            margin: 0 auto;
+        }
+
+        #summaryResult {
+            text-align: center;
+        }
+
+        table.summary-sheet-table {
+            border-collapse: collapse;
+            font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+            font-size: 20px;
+            color: #000000;
+            background: #ffffff;
+            min-width: 680px;
+        }
+
+        table.summary-sheet-table th,
+        table.summary-sheet-table td {
+            border: 1.5px solid #000000;
+            padding: 5px 12px;
+            white-space: nowrap;
+            background: #ffffff;
+            line-height: 1.22;
+            text-align: center;
+        }
+
+        table.summary-sheet-table tr.sum-title-row th {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        table.summary-sheet-table tr.sum-sub-row th {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        table.summary-sheet-table tr.sum-date-row th {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ed1c24;
+        }
+
+        table.summary-sheet-table tr.sum-head-row th {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        table.summary-sheet-table td.sum-store {
+            text-align: center;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        table.summary-sheet-table td.sum-num {
+            text-align: center;
+            font-weight: 400;
+            color: #000000;
+        }
+
+        table.summary-sheet-table tr.sum-total-row td {
+            font-weight: 700;
+            color: #ed1c24;
+            border-top: 1.8px solid #000000;
+            border-bottom: 1.8px solid #000000;
+            text-align: center;
+        }
+
+        table.summary-sheet-table tr.sum-total-row td.sum-store,
+        table.summary-sheet-table tr.sum-total-row td.sum-num {
+            text-align: center;
+            font-weight: 700;
+            color: #ed1c24;
+        }
+
         @media print {
             html, body {
                 margin: 0 !important;
@@ -566,19 +575,12 @@
                 print-color-adjust: exact;
             }
 
-            .header,
-            .divider,
-            .stylish-report-title-wrap,
-            .reports,
-            #file-status,
-            .top-actions,
-            .sales-filter-bar,
-            .report-meta {
+            .header, .divider, .stylish-report-title-wrap, .reports, #file-status,
+            .top-actions, .sales-filter-bar, .report-meta {
                 display: none !important;
             }
 
-            #report-section {
-                display: block !important;
+            .report-panel {
                 border: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
@@ -586,12 +588,19 @@
                 width: 100% !important;
             }
 
+            body.printing-sales #summary-section,
+            body.printing-summary #report-section {
+                display: none !important;
+            }
+
+            body.printing-sales #report-section,
+            body.printing-summary #summary-section {
+                display: block !important;
+            }
+
             .table-wrap {
                 overflow: visible !important;
                 max-height: none !important;
-                height: auto !important;
-                border: none !important;
-                width: 100% !important;
             }
 
             .print-scale-target {
@@ -606,56 +615,16 @@
                 width: calc(100% / var(--print-single-scale, var(--print-scale, 0.45)));
             }
 
-            table.sales-sheet-table,
-            table.sales-sheet-table th,
-            table.sales-sheet-table td,
-            table.sales-sheet-table tr.sales-banner-row th,
-            table.sales-sheet-table tr.sales-col-header th,
-            table.sales-sheet-table td.align-left,
-            table.sales-sheet-table td.align-right,
-            table.sales-sheet-table tr.sales-total-row td {
-                font-family: Calibri, 'Segoe UI', Arial, sans-serif !important;
-                font-size: 28px !important;
-            }
-
-            table.sales-sheet-table {
-                width: auto;
-                margin: 0;
-            }
-
-            table.sales-sheet-table tr.sales-banner-row th {
-                font-weight: 700 !important;
-                padding: 2px 5px;
+            table.summary-sheet-table th,
+            table.summary-sheet-table td {
                 border: 1.5px solid #000000 !important;
+                text-align: center !important;
             }
 
-            table.sales-sheet-table tr.sales-col-header th {
-                font-weight: 700 !important;
-                padding: 2px 5px;
-                line-height: 1.15;
-                border: 1.5px solid #000000 !important;
-                position: static !important;
+            table.summary-sheet-table tr.sum-date-row th,
+            table.summary-sheet-table tr.sum-total-row td {
+                color: #ed1c24 !important;
             }
-
-            table.sales-sheet-table td.align-left,
-            table.sales-sheet-table td.align-right {
-                font-weight: 400 !important;
-                padding: 2px 5px;
-                line-height: 1.15;
-                border: 1.2px solid #000000 !important;
-            }
-
-            table.sales-sheet-table tr.sales-total-row td {
-                font-weight: 700 !important;
-                padding: 2px 5px;
-                line-height: 1.15;
-                border-top: 1.8px solid #000000 !important;
-                border-bottom: 1.8px solid #000000 !important;
-                position: static !important;
-            }
-
-            thead { display: table-header-group; }
-            tr { page-break-inside: avoid; }
         }
     </style>
 
@@ -670,7 +639,7 @@
 <body>
 
     <div class="header">
-        <img id="gmLogoImg" src="./gm-logo.jpeg" alt="GM Logo" onerror="tryFallbackLogo(this)">
+        <img id="gmLogoImg" src="./gm-logo.jpeg?v=4" alt="GM Logo" onerror="tryFallbackLogo(this)">
         <h1>GM FASHIONS</h1>
     </div>
 
@@ -684,20 +653,27 @@
 
     <div class="reports">
         <input type="file" id="salesFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleSalesFileSelect(this)">
+        <input type="file" id="summaryFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleSummaryFileSelect(this)">
 
         <button type="button" id="salesBtn" class="report-btn" onclick="document.getElementById('salesFileInput').click()">
-            Sales Report <span id="salesBadge" class="badge-loaded" style="display:none;">LOADED</span>
+            SALES REPORT <span id="salesBadge" class="badge-loaded" style="display:none;">LOADED</span>
+        </button>
+
+        <button type="button" id="summaryBtn" class="report-btn" onclick="document.getElementById('summaryFileInput').click()">
+            SUMMARY REPORT <span id="summaryBadge" class="badge-loaded" style="display:none;">LOADED</span>
         </button>
     </div>
 
     <div id="file-status"></div>
 
-    <div id="report-section">
+    <!-- ================= SALES REPORT PANEL ================= -->
+    <div id="report-section" class="report-panel">
         <div class="top-actions">
+            <span class="panel-title-badge">SALES REPORT</span>
             <div class="action-buttons">
                 <div class="margin-option-box">
                     <label for="marginPresetSelect">Margin:</label>
-                    <select id="marginPresetSelect" onchange="onMarginPresetChange()">
+                    <select id="marginPresetSelect" onchange="onMarginPresetChange('sales')">
                         <option value="narrow" selected>Narrow (3mm)</option>
                         <option value="normal">Normal (10mm)</option>
                         <option value="wide">Wide (18mm)</option>
@@ -705,10 +681,10 @@
                         <option value="custom">Custom</option>
                     </select>
                     <span class="margin-mm-group">
-                        T:<input type="number" id="marginTopMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange()">
-                        B:<input type="number" id="marginBottomMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange()">
-                        L:<input type="number" id="marginLeftMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange()">
-                        R:<input type="number" id="marginRightMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange()">
+                        T:<input type="number" id="marginTopMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange('sales')">
+                        B:<input type="number" id="marginBottomMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange('sales')">
+                        L:<input type="number" id="marginLeftMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange('sales')">
+                        R:<input type="number" id="marginRightMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange('sales')">
                         mm
                     </span>
                 </div>
@@ -724,7 +700,7 @@
                         <option value="0.4">40%</option>
                     </select>
                 </div>
-                <button type="button" class="print-btn" onclick="triggerA4Print()">Print Sheet</button>
+                <button type="button" class="print-btn" onclick="triggerA4Print('sales')">Print Sheet</button>
                 <button type="button" class="export-btn" onclick="exportSalesExcel()">Export Excel</button>
             </div>
         </div>
@@ -751,19 +727,90 @@
         <div class="table-wrap" id="reportResult"></div>
     </div>
 
-    <script>
-        /* ================= MARGIN OPTION & A4 1-PAGE PRINT FIT ================= */
-        const marginConfig = { top: 3, bottom: 3, left: 3, right: 3 };
+    <!-- ================= SUMMARY REPORT PANEL ================= -->
+    <div id="summary-section" class="report-panel">
+        <div class="top-actions">
+            <span class="panel-title-badge">SUMMARY REPORT</span>
+            <div class="action-buttons">
+                <div class="margin-option-box">
+                    <label for="sumMarginPresetSelect">Margin:</label>
+                    <select id="sumMarginPresetSelect" onchange="onMarginPresetChange('summary')">
+                        <option value="narrow" selected>Narrow (3mm)</option>
+                        <option value="normal">Normal (10mm)</option>
+                        <option value="wide">Wide (18mm)</option>
+                        <option value="none">None (0mm)</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                    <span class="margin-mm-group">
+                        T:<input type="number" id="sumMarginTopMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange('summary')">
+                        B:<input type="number" id="sumMarginBottomMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange('summary')">
+                        L:<input type="number" id="sumMarginLeftMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange('summary')">
+                        R:<input type="number" id="sumMarginRightMm" value="3" min="0" max="50" step="1" onchange="onCustomMarginChange('summary')">
+                        mm
+                    </span>
+                </div>
+                <div class="print-scale-box">
+                    <label for="sumPrintZoomSelect">A4 Print:</label>
+                    <select id="sumPrintZoomSelect">
+                        <option value="single" selected>1 Page View (Fit All)</option>
+                        <option value="auto">1 Page Wide</option>
+                        <option value="0.9">90%</option>
+                        <option value="0.8">80%</option>
+                        <option value="0.7">70%</option>
+                    </select>
+                </div>
+                <button type="button" class="wa-copy-btn" onclick="copySummaryImageForWhatsApp()">Copy Image (WA)</button>
+                <button type="button" class="print-btn" onclick="triggerA4Print('summary')">Print Sheet</button>
+                <button type="button" class="export-btn" onclick="exportSummaryExcel()">Export Excel</button>
+            </div>
+        </div>
 
-        function readMarginsFromInputs() {
-            marginConfig.top = Math.max(0, Number(document.getElementById('marginTopMm').value) || 0);
-            marginConfig.bottom = Math.max(0, Number(document.getElementById('marginBottomMm').value) || 0);
-            marginConfig.left = Math.max(0, Number(document.getElementById('marginLeftMm').value) || 0);
-            marginConfig.right = Math.max(0, Number(document.getElementById('marginRightMm').value) || 0);
+        <div class="sales-filter-bar">
+            <div class="sales-store-box">
+                <div class="filter-pair">
+                    <label for="sumZoneInput">Zone :</label>
+                    <input type="text" id="sumZoneInput" value="All Zones" oninput="renderSummaryTable()">
+                </div>
+                <div class="filter-pair">
+                    <label for="sumFromInput">From :</label>
+                    <input type="text" id="sumFromInput" placeholder="17/12/2026" oninput="renderSummaryTable()">
+                </div>
+                <div class="filter-pair">
+                    <label for="sumToInput">To :</label>
+                    <input type="text" id="sumToInput" placeholder="17/12/2026" oninput="renderSummaryTable()">
+                </div>
+                <div class="filter-pair">
+                    <label for="sumStoreSelect">Store :</label>
+                    <select id="sumStoreSelect" onchange="renderSummaryTable()">
+                        <option value="">All Stores</option>
+                    </select>
+                </div>
+                <button type="button" class="sales-store-clear" onclick="clearSummaryFilters()">Reset</button>
+            </div>
+        </div>
+
+        <div class="report-meta" id="summaryMeta"></div>
+        <div class="table-wrap" id="summaryResult"></div>
+    </div>
+
+    <script>
+        /* ================= MARGIN & PRINT ================= */
+        const marginConfig = { top: 3, bottom: 3, left: 3, right: 3 };
+        let activePrintMode = 'sales';
+
+        function readMarginsFromInputs(mode = 'sales') {
+            const tId = mode === 'summary' ? 'sumMarginTopMm' : 'marginTopMm';
+            const bId = mode === 'summary' ? 'sumMarginBottomMm' : 'marginBottomMm';
+            const lId = mode === 'summary' ? 'sumMarginLeftMm' : 'marginLeftMm';
+            const rId = mode === 'summary' ? 'sumMarginRightMm' : 'marginRightMm';
+            marginConfig.top = Math.max(0, Number(document.getElementById(tId).value) || 0);
+            marginConfig.bottom = Math.max(0, Number(document.getElementById(bId).value) || 0);
+            marginConfig.left = Math.max(0, Number(document.getElementById(lId).value) || 0);
+            marginConfig.right = Math.max(0, Number(document.getElementById(rId).value) || 0);
         }
 
-        function applyMarginToPageCSS() {
-            readMarginsFromInputs();
+        function applyMarginToPageCSS(mode = 'sales') {
+            readMarginsFromInputs(mode);
             const styleEl = document.getElementById('dynamic-margin-style');
             if (!styleEl) return;
             styleEl.textContent = `
@@ -774,8 +821,9 @@
             `;
         }
 
-        function onMarginPresetChange() {
-            const preset = document.getElementById('marginPresetSelect').value;
+        function onMarginPresetChange(mode = 'sales') {
+            const selId = mode === 'summary' ? 'sumMarginPresetSelect' : 'marginPresetSelect';
+            const preset = document.getElementById(selId).value;
             const map = {
                 narrow: { t: 3, b: 3, l: 3, r: 3 },
                 normal: { t: 10, b: 10, l: 10, r: 10 },
@@ -783,72 +831,65 @@
                 none:   { t: 0, b: 0, l: 0, r: 0 }
             };
             if (map[preset]) {
-                document.getElementById('marginTopMm').value = map[preset].t;
-                document.getElementById('marginBottomMm').value = map[preset].b;
-                document.getElementById('marginLeftMm').value = map[preset].l;
-                document.getElementById('marginRightMm').value = map[preset].r;
+                const prefix = mode === 'summary' ? 'sumMargin' : 'margin';
+                document.getElementById(`${prefix}TopMm`).value = map[preset].t;
+                document.getElementById(`${prefix}BottomMm`).value = map[preset].b;
+                document.getElementById(`${prefix}LeftMm`).value = map[preset].l;
+                document.getElementById(`${prefix}RightMm`).value = map[preset].r;
             }
-            applyMarginToPageCSS();
+            applyMarginToPageCSS(mode);
         }
 
-        function onCustomMarginChange() {
-            document.getElementById('marginPresetSelect').value = 'custom';
-            applyMarginToPageCSS();
+        function onCustomMarginChange(mode = 'sales') {
+            const selId = mode === 'summary' ? 'sumMarginPresetSelect' : 'marginPresetSelect';
+            document.getElementById(selId).value = 'custom';
+            applyMarginToPageCSS(mode);
+        }
+
+        function getActiveResultWrap() {
+            return document.getElementById(activePrintMode === 'summary' ? 'summaryResult' : 'reportResult');
         }
 
         function preparePrintWrapper() {
-            const wrap = document.getElementById('reportResult');
+            const wrap = getActiveResultWrap();
             if (!wrap) return null;
-
             let target = wrap.querySelector('.print-scale-target');
             if (!target) {
                 target = document.createElement('div');
                 target.className = 'print-scale-target';
-                while (wrap.firstChild) {
-                    target.appendChild(wrap.firstChild);
-                }
+                while (wrap.firstChild) target.appendChild(wrap.firstChild);
                 wrap.appendChild(target);
             }
             return target;
         }
 
         function cleanupPrintWrapper() {
-            document.body.classList.remove('print-single-page');
-            const wrap = document.getElementById('reportResult');
-            if (!wrap) return;
-            wrap.style.paddingTop = '';
-            wrap.style.paddingBottom = '';
-            wrap.style.paddingLeft = '';
-            wrap.style.paddingRight = '';
-            wrap.style.boxSizing = '';
-
-            const target = wrap.querySelector('.print-scale-target');
-            if (!target) return;
-
-            target.style.removeProperty('--print-scale');
-            target.style.removeProperty('--print-single-scale');
-            target.style.removeProperty('height');
-
-            while (target.firstChild) {
-                wrap.insertBefore(target.firstChild, target);
-            }
-            target.remove();
+            document.body.classList.remove('print-single-page', 'printing-sales', 'printing-summary');
+            ['reportResult', 'summaryResult'].forEach(id => {
+                const wrap = document.getElementById(id);
+                if (!wrap) return;
+                wrap.style.paddingTop = wrap.style.paddingBottom = wrap.style.paddingLeft = wrap.style.paddingRight = wrap.style.boxSizing = '';
+                const target = wrap.querySelector('.print-scale-target');
+                if (!target) return;
+                target.style.removeProperty('--print-scale');
+                target.style.removeProperty('--print-single-scale');
+                target.style.removeProperty('height');
+                while (target.firstChild) wrap.insertBefore(target.firstChild, target);
+                target.remove();
+            });
         }
 
         function applyA4PrintScale() {
-            applyMarginToPageCSS();
-
-            const sel = document.getElementById('printZoomSelect');
-            const wrap = document.getElementById('reportResult');
+            applyMarginToPageCSS(activePrintMode);
+            const sel = document.getElementById(activePrintMode === 'summary' ? 'sumPrintZoomSelect' : 'printZoomSelect');
+            const wrap = getActiveResultWrap();
             const target = preparePrintWrapper();
             if (!target || !sel || !wrap) return;
-
             const tbl = target.querySelector('table');
             if (!tbl) return;
 
             const mode = sel.value;
             document.body.classList.toggle('print-single-page', mode === 'single');
-
             wrap.style.boxSizing = 'border-box';
             wrap.style.paddingTop = `${marginConfig.top}mm`;
             wrap.style.paddingBottom = `${marginConfig.bottom}mm`;
@@ -859,15 +900,9 @@
             const printableWidthPx = Math.max(200, (210 - marginConfig.left - marginConfig.right) * pxPerMm);
             const printableHeightPx = Math.max(300, (297 - marginConfig.top - marginConfig.bottom) * pxPerMm);
 
-            const prevTransform = tbl.style.transform;
-            tbl.style.transform = 'none';
             const tableWidth = tbl.scrollWidth || tbl.offsetWidth || printableWidthPx;
             const tableHeight = tbl.scrollHeight || tbl.offsetHeight || printableHeightPx;
-            tbl.style.transform = prevTransform;
-
-            const widthScale = tableWidth > printableWidthPx
-                ? Math.max(0.15, Math.min(1, printableWidthPx / tableWidth))
-                : 1;
+            const widthScale = tableWidth > printableWidthPx ? Math.max(0.15, Math.min(1, printableWidthPx / tableWidth)) : 1;
 
             if (mode !== 'auto' && mode !== 'single') {
                 const manualScale = Number(mode) || 1;
@@ -877,11 +912,8 @@
             }
 
             target.style.setProperty('--print-scale', String(Number(widthScale.toFixed(4))));
-
             if (mode === 'single') {
-                const heightScale = tableHeight > printableHeightPx
-                    ? Math.max(0.15, Math.min(1, printableHeightPx / tableHeight))
-                    : 1;
+                const heightScale = tableHeight > printableHeightPx ? Math.max(0.15, Math.min(1, printableHeightPx / tableHeight)) : 1;
                 const singleScale = Number(Math.min(widthScale, heightScale).toFixed(4));
                 target.style.setProperty('--print-single-scale', String(singleScale));
                 target.style.height = `${Math.ceil(tableHeight * singleScale)}px`;
@@ -890,35 +922,29 @@
             }
         }
 
-        function triggerA4Print() {
+        function triggerA4Print(mode = 'sales') {
+            activePrintMode = mode;
+            document.body.classList.remove('printing-sales', 'printing-summary');
+            document.body.classList.add(mode === 'summary' ? 'printing-summary' : 'printing-sales');
             applyA4PrintScale();
-            setTimeout(() => {
-                window.print();
-            }, 60);
+            setTimeout(() => window.print(), 60);
         }
 
         window.addEventListener('beforeprint', applyA4PrintScale);
         window.addEventListener('afterprint', cleanupPrintWrapper);
 
-        /* ================= LOGO & SALES DATA LOGIC ================= */
-        const LOGO_CANDIDATES = ['./gm-logo.jpeg', 'gm-logo.jpeg'];
+        /* ================= SHARED HELPERS ================= */
+        const LOGO_CANDIDATES = ['./gm-logo.jpeg?v=4', 'gm-logo.jpeg', './gm%20logo.jpeg'];
         let logoCandidateIdx = 0;
 
         function tryFallbackLogo(imgEl) {
             logoCandidateIdx++;
-            if (logoCandidateIdx < LOGO_CANDIDATES.length) {
-                imgEl.src = LOGO_CANDIDATES[logoCandidateIdx];
-            } else {
-                imgEl.style.display = 'none';
-            }
+            if (logoCandidateIdx < LOGO_CANDIDATES.length) imgEl.src = LOGO_CANDIDATES[logoCandidateIdx];
+            else imgEl.style.display = 'none';
         }
 
         function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
         function formatNum(n) {
@@ -927,9 +953,75 @@
             return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.00$/, '');
         }
 
+        function normKey(v) {
+            return String(v ?? '').replace(/[^a-zA-Z0-9]+/g, '').trim().toLowerCase();
+        }
+
+        function parseNum(v) {
+            const cleaned = String(v ?? '').replace(/,/g, '').trim();
+            if (cleaned === '') return NaN;
+            const n = Number(cleaned);
+            return isNaN(n) ? NaN : n;
+        }
+
+        function parseCSVMatrix(text) {
+            const matrix = [];
+            let row = [], cur = '', inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i], next = text[i + 1];
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') { cur += '"'; i++; }
+                    else if (ch === '"') inQuotes = false;
+                    else cur += ch;
+                } else {
+                    if (ch === '"') inQuotes = true;
+                    else if (ch === ',') { row.push(cur); cur = ''; }
+                    else if (ch === '\r' && next === '\n') { row.push(cur); matrix.push(row); row = []; cur = ''; i++; }
+                    else if (ch === '\n' || ch === '\r') { row.push(cur); matrix.push(row); row = []; cur = ''; }
+                    else cur += ch;
+                }
+            }
+            if (cur.length > 0 || row.length > 0) { row.push(cur); matrix.push(row); }
+            return matrix;
+        }
+
+        function readWorkbookMatrix(file, onLoaded, onError) {
+            const reader = new FileReader();
+            const isCSV = file.name.toLowerCase().endsWith('.csv');
+            reader.onload = function (e) {
+                try {
+                    let matrix = [];
+                    if (isCSV) matrix = parseCSVMatrix(e.target.result);
+                    else {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array', raw: false, dateNF: 'dd-mm-yyyy' });
+                        const ws = workbook.Sheets[workbook.SheetNames[0]];
+                        matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+                    }
+                    onLoaded(matrix);
+                } catch (err) {
+                    onError(err);
+                }
+            };
+            if (isCSV) reader.readAsText(file);
+            else reader.readAsArrayBuffer(file);
+        }
+
+        function formatReportDateTime(d = new Date()) {
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mmm = months[d.getMonth()];
+            const yyyy = d.getFullYear();
+            let hrs = d.getHours();
+            const ampm = hrs >= 12 ? 'PM' : 'AM';
+            hrs = hrs % 12 || 12;
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mmm}/${yyyy} ${String(hrs).padStart(2, '0')}:${mm} ${ampm}`;
+        }
+
+        /* ================= SALES REPORT (INDEPENDENT) ================= */
         const SALES_START_ROW_IDX = 5;
         const SALES_END_COL_IDX = 203;
-
         const SALES_COLUMNS = [
             { key: 'StoreName',       label: 'StoreName',         matchers: ['storename', 'store name', 'branchname', 'branch name', 'store'], align: 'left', sum: false, excelWch: 8 },
             { key: 'BillDate',        label: 'BillDate',          matchers: ['billdate', 'bill date', 'date'], align: 'left', sum: false, excelWch: 13 },
@@ -951,149 +1043,77 @@
         const salesData = { rows: [], fileName: '' };
         let lastSalesRenderState = null;
 
-        function normKey(v) {
-            return String(v ?? '').replace(/[^a-zA-Z0-9]+/g, '').trim().toLowerCase();
-        }
-
-        function parseNum(v) {
-            const cleaned = String(v ?? '').replace(/,/g, '').trim();
-            if (cleaned === '') return NaN;
-            const n = Number(cleaned);
-            return isNaN(n) ? NaN : n;
-        }
-
-        function parseCSVMatrix(text) {
-            const matrix = [];
-            let row = [], cur = '', inQuotes = false;
-            for (let i = 0; i < text.length; i++) {
-                const ch = text[i], next = text[i + 1];
-                if (inQuotes) {
-                    if (ch === '"' && next === '"') { cur += '"'; i++; }
-                    else if (ch === '"') { inQuotes = false; }
-                    else { cur += ch; }
-                } else {
-                    if (ch === '"') inQuotes = true;
-                    else if (ch === ',') { row.push(cur); cur = ''; }
-                    else if (ch === '\r' && next === '\n') { row.push(cur); matrix.push(row); row = []; cur = ''; i++; }
-                    else if (ch === '\n' || ch === '\r') { row.push(cur); matrix.push(row); row = []; cur = ''; }
-                    else { cur += ch; }
-                }
-            }
-            if (cur.length > 0 || row.length > 0) { row.push(cur); matrix.push(row); }
-            return matrix;
-        }
-
         function handleSalesFileSelect(inputEl) {
             const file = inputEl.files && inputEl.files[0];
             if (!file) return;
-
             const statusEl = document.getElementById('file-status');
             statusEl.style.color = '#111111';
-            statusEl.textContent = `Loading Sales Report: ${file.name}...`;
+            statusEl.textContent = `Loading SALES REPORT: ${file.name}...`;
 
-            const reader = new FileReader();
-            const isCSV = file.name.toLowerCase().endsWith('.csv');
-
-            reader.onload = function (e) {
-                try {
-                    let matrix = [];
-                    if (isCSV) {
-                        matrix = parseCSVMatrix(e.target.result);
-                    } else {
-                        const data = new Uint8Array(e.target.result);
-                        const workbook = XLSX.read(data, { type: 'array', raw: false, dateNF: 'dd-mm-yyyy' });
-                        const firstSheetName = workbook.SheetNames[0];
-                        const worksheet = workbook.Sheets[firstSheetName];
-                        matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '', raw: false });
-                    }
-
-                    const parsedSales = extractSalesReportRows(matrix);
-                    if (parsedSales.error) {
-                        statusEl.style.color = '#ed1c24';
-                        statusEl.textContent = parsedSales.error;
-                        return;
-                    }
-
-                    salesData.rows = parsedSales.rows;
-                    salesData.fileName = file.name;
-
-                    document.getElementById('salesBtn').classList.add('loaded');
-                    document.getElementById('salesBadge').style.display = 'inline-block';
-                    document.getElementById('report-section').style.display = 'block';
-
-                    statusEl.style.color = '#198754';
-                    statusEl.textContent = `Sales Report loaded (${parsedSales.rows.length} bills) — ${file.name}`;
-
-                    populateSalesFilters();
-                    renderSalesTable();
-                } catch (err) {
-                    console.error(err);
+            readWorkbookMatrix(file, (matrix) => {
+                const parsed = extractSalesReportRows(matrix);
+                if (parsed.error) {
                     statusEl.style.color = '#ed1c24';
-                    statusEl.textContent = `File read error: ${err.message}`;
+                    statusEl.textContent = parsed.error;
+                    return;
                 }
-            };
-
-            if (isCSV) reader.readAsText(file);
-            else reader.readAsArrayBuffer(file);
+                salesData.rows = parsed.rows;
+                salesData.fileName = file.name;
+                document.getElementById('salesBtn').classList.add('loaded');
+                document.getElementById('salesBadge').style.display = 'inline-block';
+                document.getElementById('summary-section').style.display = 'none';
+                document.getElementById('report-section').style.display = 'block';
+                statusEl.style.color = '#198754';
+                statusEl.textContent = `SALES REPORT loaded (${parsed.rows.length} bills) — ${file.name}`;
+                populateSalesFilters();
+                renderSalesTable();
+            }, (err) => {
+                statusEl.style.color = '#ed1c24';
+                statusEl.textContent = `File read error: ${err.message}`;
+            });
             inputEl.value = '';
         }
 
         function extractSalesReportRows(matrix) {
             if (!matrix || matrix.length <= SALES_START_ROW_IDX) {
-                return { error: `Row 6 (A6:HV6) headings kidaikkavillai. Total rows: ${matrix ? matrix.length : 0}` };
+                return { error: `Row 6 headings kidaikkavillai. Total rows: ${matrix ? matrix.length : 0}` };
             }
-
             const headerRow = matrix[SALES_START_ROW_IDX] || [];
             const maxCol = Math.min(SALES_END_COL_IDX, Math.max(headerRow.length - 1, 0));
             const colIndexMap = {};
-
             for (let c = 0; c <= maxCol; c++) {
                 const nCell = normKey(headerRow[c]);
                 if (!nCell || nCell.length < 2) continue;
-
                 for (const colDef of SALES_COLUMNS) {
                     if (colIndexMap[colDef.key] !== undefined) continue;
-                    const isMatch = colDef.matchers.some(m => {
+                    if (colDef.matchers.some(m => {
                         const nm = normKey(m);
                         return nm && (nCell === nm || nCell.startsWith(nm) || nm.startsWith(nCell));
-                    });
-                    if (isMatch) {
+                    })) {
                         colIndexMap[colDef.key] = c;
                         break;
                     }
                 }
             }
-
-            if (Object.keys(colIndexMap).length === 0) {
-                return { error: 'A6:HV6 row-la Sales headings match aagavillai.' };
-            }
+            if (Object.keys(colIndexMap).length === 0) return { error: 'Sales headings match aagavillai.' };
 
             const rows = [];
-
             for (let r = SALES_START_ROW_IDX + 1; r < matrix.length; r++) {
                 const rawRow = matrix[r] || [];
                 const rowObj = {};
                 let hasAny = false;
-
                 SALES_COLUMNS.forEach(colDef => {
                     const cIdx = colIndexMap[colDef.key];
-                    const val = (cIdx !== undefined && cIdx <= SALES_END_COL_IDX)
-                        ? String(rawRow[cIdx] ?? '').trim()
-                        : '';
+                    const val = (cIdx !== undefined && cIdx <= SALES_END_COL_IDX) ? String(rawRow[cIdx] ?? '').trim() : '';
                     if (val !== '') hasAny = true;
                     rowObj[colDef.key] = val;
                 });
-
                 if (!hasAny) continue;
-
-                const rowCheckStr = `${rowObj.StoreName} ${rowObj.BillDate} ${rowObj.BillTime} ${rowObj.BillNumber}`.toLowerCase();
-                if (rowCheckStr.includes('total') || rowCheckStr.includes('grand') || rowCheckStr.includes('sum')) continue;
-
+                const check = `${rowObj.StoreName} ${rowObj.BillDate} ${rowObj.BillTime} ${rowObj.BillNumber}`.toLowerCase();
+                if (check.includes('total') || check.includes('grand') || check.includes('sum')) continue;
                 if (!rowObj.BillNumber && !rowObj.BillDate) continue;
-
                 rows.push(rowObj);
             }
-
             return { rows };
         }
 
@@ -1103,8 +1123,7 @@
             let storePart = clean.replace(/^g\.?\s*m\.?\s*fashions[\s_-]*/i, '').trim();
             if (storePart.includes('_')) {
                 const parts = storePart.split('_').map(p => p.trim()).filter(Boolean);
-                const descriptive = parts.find(p => p.length > 4);
-                storePart = descriptive || parts[parts.length - 1];
+                storePart = parts.find(p => p.length > 4) || parts[parts.length - 1];
             }
             return `G.M FASHIONS ${storePart.toUpperCase()}`;
         }
@@ -1113,27 +1132,16 @@
             const rows = salesData.rows || [];
             const storeSel = document.getElementById('salesStoreSelect');
             const dateSel = document.getElementById('salesDateSelect');
-
-            const prevStore = storeSel.value;
-            const prevDate = dateSel.value;
+            const prevStore = storeSel.value, prevDate = dateSel.value;
 
             const stores = Array.from(new Set(rows.map(r => r.StoreName).filter(Boolean))).sort();
-            storeSel.innerHTML = `<option value="">All Stores (${stores.length})</option>` +
-                stores.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-
-            if (prevStore && stores.includes(prevStore)) {
-                storeSel.value = prevStore;
-            } else if (stores.length === 1) {
-                storeSel.value = stores[0];
-            }
+            storeSel.innerHTML = `<option value="">All Stores (${stores.length})</option>` + stores.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            if (prevStore && stores.includes(prevStore)) storeSel.value = prevStore;
+            else if (stores.length === 1) storeSel.value = stores[0];
 
             const dates = Array.from(new Set(rows.map(r => r.BillDate).filter(Boolean)));
-            dateSel.innerHTML = `<option value="">All Dates (${dates.length})</option>` +
-                dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-
-            if (prevDate && dates.includes(prevDate)) {
-                dateSel.value = prevDate;
-            }
+            dateSel.innerHTML = `<option value="">All Dates (${dates.length})</option>` + dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+            if (prevDate && dates.includes(prevDate)) dateSel.value = prevDate;
         }
 
         function clearSalesFilters() {
@@ -1151,35 +1159,20 @@
             const selectedDate = document.getElementById('salesDateSelect').value.trim();
             const bannerTitle = formatStoreBannerName(selectedStore);
 
-            const filtered = salesData.rows.filter(r => {
-                if (selectedStore && r.StoreName !== selectedStore) return false;
-                if (selectedDate && r.BillDate !== selectedDate) return false;
-                return true;
-            });
-
+            const filtered = salesData.rows.filter(r => (!selectedStore || r.StoreName === selectedStore) && (!selectedDate || r.BillDate === selectedDate));
             const totals = {};
-            SALES_COLUMNS.forEach(c => {
-                if (c.sum) totals[c.key] = 0;
-            });
+            SALES_COLUMNS.forEach(c => { if (c.sum) totals[c.key] = 0; });
 
             let html = `<table class="sales-sheet-table"><thead>`;
             html += `<tr class="sales-banner-row"><th colspan="${SALES_COLUMNS.length}">${escapeHtml(bannerTitle)}</th></tr>`;
-            html += `<tr class="sales-col-header">`;
-            SALES_COLUMNS.forEach(col => {
-                html += `<th class="col-${col.key}">${escapeHtml(col.label)}</th>`;
-            });
-            html += `</tr></thead><tbody>`;
+            html += `<tr class="sales-col-header">${SALES_COLUMNS.map(col => `<th class="col-${col.key}">${escapeHtml(col.label)}</th>`).join('')}</tr></thead><tbody>`;
 
             filtered.forEach(r => {
                 html += `<tr>`;
                 SALES_COLUMNS.forEach(col => {
                     const rawVal = r[col.key] ?? '';
                     const num = parseNum(rawVal);
-
-                    if (col.sum && !isNaN(num)) {
-                        totals[col.key] += num;
-                    }
-
+                    if (col.sum && !isNaN(num)) totals[col.key] += num;
                     if (!isNaN(num) && rawVal !== '' && col.key !== 'BillNumber') {
                         html += `<td class="align-right col-${col.key}">${escapeHtml(formatNum(num))}</td>`;
                     } else {
@@ -1189,50 +1182,404 @@
                 html += `</tr>`;
             });
 
-            html += `<tr class="sales-total-row">`;
-            SALES_COLUMNS.forEach(col => {
-                if (col.sum) {
-                    html += `<td class="align-right col-${col.key}">${escapeHtml(formatNum(totals[col.key]))}</td>`;
-                } else {
-                    html += `<td class="align-left col-${col.key}"></td>`;
-                }
-            });
-            html += `</tr>`;
-            html += `</tbody></table>`;
-
+            html += `<tr class="sales-total-row">${SALES_COLUMNS.map(col => col.sum ? `<td class="align-right col-${col.key}">${escapeHtml(formatNum(totals[col.key]))}</td>` : `<td class="align-left col-${col.key}"></td>`).join('')}</tr></tbody></table>`;
             resultEl.innerHTML = html;
-            metaEl.innerHTML = `
-                <span>File: <strong>${escapeHtml(salesData.fileName)}</strong> | Store: <strong>${escapeHtml(selectedStore || 'All Stores')}</strong> | Date: <strong>${escapeHtml(selectedDate || 'All Dates')}</strong> | Bills: <strong>${filtered.length}</strong> / ${salesData.rows.length}</span>
-                <span>Cash: <strong>${formatNum(totals.Cash)}</strong> | Card: <strong>${formatNum(totals.Card)}</strong> | Amount: <strong>${formatNum(totals.Amount)}</strong> | MRP Total: <strong>${formatNum(totals.MRPTotal)}</strong></span>
-            `;
-
+            metaEl.innerHTML = `<span>File: <strong>${escapeHtml(salesData.fileName)}</strong> | Bills: <strong>${filtered.length}</strong> / ${salesData.rows.length}</span><span>Cash: <strong>${formatNum(totals.Cash)}</strong> | Card: <strong>${formatNum(totals.Card)}</strong> | Amount: <strong>${formatNum(totals.Amount)}</strong></span>`;
             lastSalesRenderState = { bannerTitle, filtered, totals };
         }
 
         function exportSalesExcel() {
             if (!lastSalesRenderState) return;
             const { bannerTitle, filtered, totals } = lastSalesRenderState;
-            const aoa = [];
-
-            const bannerRow = new Array(SALES_COLUMNS.length).fill('');
-            bannerRow[0] = bannerTitle;
-            aoa.push(bannerRow);
-
+            const aoa = [new Array(SALES_COLUMNS.length).fill('')];
+            aoa[0][0] = bannerTitle;
             aoa.push(SALES_COLUMNS.map(c => c.label));
-
-            filtered.forEach(r => {
-                aoa.push(SALES_COLUMNS.map(col => {
-                    const rawVal = r[col.key] ?? '';
-                    const num = parseNum(rawVal);
-                    if (!isNaN(num) && rawVal !== '' && col.key !== 'BillNumber') return num;
-                    return rawVal;
-                }));
-            });
-
+            filtered.forEach(r => aoa.push(SALES_COLUMNS.map(col => {
+                const rawVal = r[col.key] ?? '';
+                const num = parseNum(rawVal);
+                return (!isNaN(num) && rawVal !== '' && col.key !== 'BillNumber') ? num : rawVal;
+            })));
             aoa.push(SALES_COLUMNS.map(col => col.sum ? totals[col.key] : ''));
 
             const ws = XLSX.utils.aoa_to_sheet(aoa);
             ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: SALES_COLUMNS.length - 1 } }];
+            const borderAll = { top: { style: 'thin', color: { rgb: '000000' } }, bottom: { style: 'thin', color: { rgb: '000000' } }, left: { style: 'thin', color: { rgb: '000000' } }, right: { style: 'thin', color: { rgb: '000000' } } };
+            const totalRowIdx = aoa.length - 1;
+            for (let r = 0; r < aoa.length; r++) {
+                for (let c = 0; c < SALES_COLUMNS.length; c++) {
+                    const ref = XLSX.utils.encode_cell({ r, c });
+                    if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+                    const isNum = typeof ws[ref].v === 'number';
+                    ws[ref].s = {
+                        font: { name: 'Calibri', sz: 28, bold: (r === 0 || r === 1 || r === totalRowIdx || c === 0) },
+                        alignment: { horizontal: r === 0 ? 'center' : (r === 1 ? 'left' : (isNum ? 'right' : 'left')), vertical: 'center' },
+                        border: borderAll
+                    };
+                }
+            }
+            ws['!cols'] = SALES_COLUMNS.map(col => ({ wch: col.excelWch || 11 }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Sales Report');
+            XLSX.writeFile(wb, `${bannerTitle.replace(/[^a-zA-Z0-9]+/g, '_')}.xlsx`);
+        }
+
+        /* ================= SUMMARY REPORT (INDEPENDENT, SPLIT SPECIAL STORES) ================= */
+        const STORE_PRIORITY_ORDER = [
+            'KOOTTAPPALLI', 'TIRUVANNAMALAI', 'MALLUR', 'KARUR', 'NAMAKKAL', 'SALEM', 'KUMBAKONAM'
+        ];
+        const SPECIAL_STORES = ['GM E-SHOP', 'GM FASHIONS WAREHOUSE'];
+
+        const summaryData = {
+            rows: [],
+            fileName: '',
+            reportDateTime: formatReportDateTime(),
+            fromDate: '',
+            toDate: '',
+            zone: 'All Zones'
+        };
+        let lastSummaryRenderState = null;
+
+        function isSpecialStore(name) {
+            const up = String(name || '').trim().toUpperCase();
+            return SPECIAL_STORES.includes(up);
+        }
+
+        function sumSummaryRows(list) {
+            return list.reduce((acc, r) => {
+                acc.TotalBills += r.TotalBills;
+                acc.TotalQuantity += r.TotalQuantity;
+                acc.Amount += r.Amount;
+                acc.Cash += r.Cash;
+                acc.Card += r.Card;
+                return acc;
+            }, { TotalBills: 0, TotalQuantity: 0, Amount: 0, Cash: 0, Card: 0 });
+        }
+
+        function handleSummaryFileSelect(inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            const statusEl = document.getElementById('file-status');
+            statusEl.style.color = '#111111';
+            statusEl.textContent = `Loading SUMMARY REPORT: ${file.name}...`;
+
+            readWorkbookMatrix(file, (matrix) => {
+                const parsed = extractSummaryReportRows(matrix);
+                if (parsed.error) {
+                    statusEl.style.color = '#ed1c24';
+                    statusEl.textContent = parsed.error;
+                    return;
+                }
+                summaryData.rows = parsed.rows;
+                summaryData.fileName = file.name;
+                summaryData.reportDateTime = parsed.reportDateTime || formatReportDateTime();
+                summaryData.fromDate = parsed.fromDate || '';
+                summaryData.toDate = parsed.toDate || '';
+                summaryData.zone = parsed.zone || 'All Zones';
+
+                document.getElementById('sumZoneInput').value = summaryData.zone;
+                document.getElementById('sumFromInput').value = summaryData.fromDate;
+                document.getElementById('sumToInput').value = summaryData.toDate;
+
+                document.getElementById('summaryBtn').classList.add('loaded');
+                document.getElementById('summaryBadge').style.display = 'inline-block';
+                document.getElementById('report-section').style.display = 'none';
+                document.getElementById('summary-section').style.display = 'block';
+                statusEl.style.color = '#198754';
+                statusEl.textContent = `SUMMARY REPORT loaded (${parsed.rows.length} stores) — ${file.name}`;
+                populateSummaryStoreFilter();
+                renderSummaryTable();
+            }, (err) => {
+                statusEl.style.color = '#ed1c24';
+                statusEl.textContent = `File read error: ${err.message}`;
+            });
+            inputEl.value = '';
+        }
+
+        function extractSummaryReportRows(matrix) {
+            if (!matrix || !matrix.length) return { error: 'Summary file empty-ah irukku.' };
+
+            let zone = 'All Zones';
+            let reportDateTime = '';
+            let fromDate = '';
+            let toDate = '';
+            let headerRowIdx = -1;
+
+            const matchers = {
+                StoreName: ['storename', 'store name', 'branch', 'store'],
+                TotalBills: ['totalbills', 'total bills', 'bills', 'billcount'],
+                TotalQuantity: ['totalquantity', 'total quantity', 'totalqty', 'qty', 'quantity'],
+                Amount: ['amount', 'netamount', 'totalamount'],
+                Cash: ['cash'],
+                Card: ['card']
+            };
+
+            let colMap = {};
+
+            for (let r = 0; r < matrix.length; r++) {
+                const row = matrix[r] || [];
+                const joined = row.join(' ').trim();
+                const zoneMatch = joined.match(/(?:^|\b)zone\s*:\s*([A-Za-z0-9\s_-]+)/i);
+                if (zoneMatch && zoneMatch[1].trim().length > 1) {
+                    zone = zoneMatch[1].trim();
+                }
+                if (/report\s*datetime/i.test(joined)) reportDateTime = joined.replace(/.*report\s*datetime\s*:?\s*/i, '').trim();
+                const fromMatch = joined.match(/from\s*:?\s*([0-9\/\-]+)/i);
+                const toMatch = joined.match(/to\s*:?\s*([0-9\/\-]+)/i);
+                if (fromMatch) fromDate = fromMatch[1];
+                if (toMatch) toDate = toMatch[1];
+
+                const candidateMap = {};
+                row.forEach((cell, idx) => {
+                    const nc = normKey(cell);
+                    if (!nc) return;
+                    for (const [key, list] of Object.entries(matchers)) {
+                        if (candidateMap[key] !== undefined) continue;
+                        if (list.some(m => nc === normKey(m) || nc.startsWith(normKey(m)))) candidateMap[key] = idx;
+                    }
+                });
+                if (candidateMap.StoreName !== undefined && (candidateMap.Amount !== undefined || candidateMap.TotalBills !== undefined)) {
+                    headerRowIdx = r;
+                    colMap = candidateMap;
+                    break;
+                }
+            }
+
+            if (headerRowIdx === -1) return { error: 'Summary headings (StoreName, TotalBills, TotalQuantity, Amount, Cash, Card) kidaikkavillai.' };
+
+            const rows = [];
+            for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+                const raw = matrix[r] || [];
+                const storeName = String(raw[colMap.StoreName] ?? '').trim();
+                if (!storeName) continue;
+                if (/^(total|grand\s*total|sum)$/i.test(storeName)) continue;
+
+                const getNum = (key) => {
+                    if (colMap[key] === undefined) return 0;
+                    const n = parseNum(raw[colMap[key]]);
+                    return isNaN(n) ? 0 : n;
+                };
+
+                rows.push({
+                    StoreName: storeName.toUpperCase(),
+                    TotalBills: getNum('TotalBills'),
+                    TotalQuantity: getNum('TotalQuantity'),
+                    Amount: getNum('Amount'),
+                    Cash: getNum('Cash'),
+                    Card: getNum('Card')
+                });
+            }
+
+            rows.sort((a, b) => {
+                const ia = STORE_PRIORITY_ORDER.indexOf(a.StoreName);
+                const ib = STORE_PRIORITY_ORDER.indexOf(b.StoreName);
+                if (ia !== -1 && ib !== -1) return ia - ib;
+                if (ia !== -1) return -1;
+                if (ib !== -1) return 1;
+                return a.StoreName.localeCompare(b.StoreName);
+            });
+
+            return { rows, zone, reportDateTime, fromDate, toDate };
+        }
+
+        function populateSummaryStoreFilter() {
+            const sel = document.getElementById('sumStoreSelect');
+            const prev = sel.value;
+            const stores = Array.from(new Set(summaryData.rows.map(r => r.StoreName)));
+            sel.innerHTML = `<option value="">All Stores (${stores.length})</option>` + stores.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            if (prev && stores.includes(prev)) sel.value = prev;
+        }
+
+        function clearSummaryFilters() {
+            document.getElementById('sumStoreSelect').value = '';
+            document.getElementById('sumZoneInput').value = summaryData.zone || 'All Zones';
+            document.getElementById('sumFromInput').value = summaryData.fromDate || '';
+            document.getElementById('sumToInput').value = summaryData.toDate || '';
+            renderSummaryTable();
+        }
+
+        function renderSummaryTable() {
+            if (!summaryData.rows.length) return;
+            const selectedStore = document.getElementById('sumStoreSelect').value.trim();
+            const zoneText = document.getElementById('sumZoneInput').value.trim() || 'All Zones';
+            const fromText = document.getElementById('sumFromInput').value.trim();
+            const toText = document.getElementById('sumToInput').value.trim();
+            const dateLine = (fromText || toText) ? `From : ${fromText || '-'}   To : ${toText || '-'}` : '';
+
+            const filtered = summaryData.rows.filter(r => !selectedStore || r.StoreName === selectedStore);
+            const regularRows = filtered.filter(r => !isSpecialStore(r.StoreName));
+            const specialRows = filtered.filter(r => isSpecialStore(r.StoreName));
+            const hasSpecial = specialRows.length > 0;
+
+            const regularTotals = sumSummaryRows(regularRows);
+            const specialTotals = sumSummaryRows(specialRows);
+            const overallTotals = sumSummaryRows(filtered);
+
+            let html = `<div class="summary-sheet-frame"><table class="summary-sheet-table"><thead>`;
+            html += `<tr class="sum-title-row"><th colspan="6">GM FASHIONS</th></tr>`;
+            html += `<tr class="sum-sub-row"><th colspan="6">Sales Summary Report</th></tr>`;
+            html += `<tr class="sum-sub-row"><th colspan="6">${escapeHtml(zoneText)}</th></tr>`;
+            html += `<tr class="sum-sub-row"><th colspan="6">Report DateTime : ${escapeHtml(summaryData.reportDateTime)}</th></tr>`;
+            if (dateLine) html += `<tr class="sum-date-row"><th colspan="6">${escapeHtml(dateLine)}</th></tr>`;
+            html += `<tr class="sum-head-row">
+                <th>StoreName</th>
+                <th>TotalBills</th>
+                <th>TotalQuantity</th>
+                <th>Amount</th>
+                <th>Cash</th>
+                <th>Card</th>
+            </tr></thead><tbody>`;
+
+            regularRows.forEach(r => {
+                html += `<tr>
+                    <td class="sum-store">${escapeHtml(r.StoreName)}</td>
+                    <td class="sum-num">${formatNum(r.TotalBills)}</td>
+                    <td class="sum-num">${formatNum(r.TotalQuantity)}</td>
+                    <td class="sum-num">${formatNum(r.Amount)}</td>
+                    <td class="sum-num">${formatNum(r.Cash)}</td>
+                    <td class="sum-num">${formatNum(r.Card)}</td>
+                </tr>`;
+            });
+
+            if (hasSpecial) {
+                html += `<tr class="sum-total-row">
+                    <td class="sum-store">TOTAL</td>
+                    <td class="sum-num">${formatNum(regularTotals.TotalBills)}</td>
+                    <td class="sum-num">${formatNum(regularTotals.TotalQuantity)}</td>
+                    <td class="sum-num">${formatNum(regularTotals.Amount)}</td>
+                    <td class="sum-num">${formatNum(regularTotals.Cash)}</td>
+                    <td class="sum-num">${formatNum(regularTotals.Card)}</td>
+                </tr>`;
+
+                specialRows.forEach(r => {
+                    html += `<tr>
+                        <td class="sum-store">${escapeHtml(r.StoreName)}</td>
+                        <td class="sum-num">${formatNum(r.TotalBills)}</td>
+                        <td class="sum-num">${formatNum(r.TotalQuantity)}</td>
+                        <td class="sum-num">${formatNum(r.Amount)}</td>
+                        <td class="sum-num">${formatNum(r.Cash)}</td>
+                        <td class="sum-num">${formatNum(r.Card)}</td>
+                    </tr>`;
+                });
+
+                html += `<tr class="sum-total-row">
+                    <td class="sum-store">TOTAL</td>
+                    <td class="sum-num">${formatNum(specialTotals.TotalBills)}</td>
+                    <td class="sum-num">${formatNum(specialTotals.TotalQuantity)}</td>
+                    <td class="sum-num">${formatNum(specialTotals.Amount)}</td>
+                    <td class="sum-num">${formatNum(specialTotals.Cash)}</td>
+                    <td class="sum-num">${formatNum(specialTotals.Card)}</td>
+                </tr>`;
+            } else {
+                html += `<tr class="sum-total-row">
+                    <td class="sum-store">TOTAL</td>
+                    <td class="sum-num">${formatNum(overallTotals.TotalBills)}</td>
+                    <td class="sum-num">${formatNum(overallTotals.TotalQuantity)}</td>
+                    <td class="sum-num">${formatNum(overallTotals.Amount)}</td>
+                    <td class="sum-num">${formatNum(overallTotals.Cash)}</td>
+                    <td class="sum-num">${formatNum(overallTotals.Card)}</td>
+                </tr>`;
+            }
+
+            html += `</tbody></table></div>`;
+
+            document.getElementById('summaryResult').innerHTML = html;
+            document.getElementById('summaryMeta').innerHTML = `
+                <span>File: <strong>${escapeHtml(summaryData.fileName)}</strong> | Stores: <strong>${filtered.length}</strong></span>
+                <span>Grand Total: <strong>${formatNum(overallTotals.Amount)}</strong> (Cash: <strong>${formatNum(overallTotals.Cash)}</strong> | Card: <strong>${formatNum(overallTotals.Card)}</strong>)</span>
+            `;
+
+            lastSummaryRenderState = { zoneText, dateLine, regularRows, specialRows, hasSpecial, regularTotals, specialTotals, overallTotals };
+        }
+
+        async function copySummaryImageForWhatsApp() {
+            const frame = document.querySelector('#summaryResult .summary-sheet-frame');
+            const statusEl = document.getElementById('file-status');
+            if (!frame) {
+                statusEl.style.color = '#ed1c24';
+                statusEl.textContent = 'First SUMMARY REPORT load pannunga!';
+                return;
+            }
+
+            try {
+                statusEl.style.color = '#111111';
+                statusEl.textContent = 'Summary image ready aagudhu...';
+
+                const canvas = await html2canvas(frame, {
+                    backgroundColor: '#ffffff',
+                    scale: 2,
+                    useCORS: true
+                });
+
+                canvas.toBlob(async (blob) => {
+                    if (!blob) return;
+
+                    try {
+                        if (navigator.clipboard && window.ClipboardItem) {
+                            await navigator.clipboard.write([
+                                new ClipboardItem({ 'image/png': blob })
+                            ]);
+                            statusEl.style.color = '#198754';
+                            statusEl.textContent = 'Summary image clipboard-la copy aaiduchu! WhatsApp-la paste (Ctrl+V) pannunga.';
+                            return;
+                        }
+                    } catch (clipErr) {
+                        console.warn('Clipboard write blocked, falling back to PNG download:', clipErr);
+                    }
+
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'GM_Fashions_Summary_Report.png';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    statusEl.style.color = '#198754';
+                    statusEl.textContent = 'Clipboard block aachunu PNG download pannitten — WhatsApp-la attach panni anuppunga.';
+                }, 'image/png');
+            } catch (err) {
+                statusEl.style.color = '#ed1c24';
+                statusEl.textContent = `Image copy error: ${err.message}`;
+            }
+        }
+
+        function exportSummaryExcel() {
+            if (!lastSummaryRenderState) return;
+            const { zoneText, dateLine, regularRows, specialRows, hasSpecial, regularTotals, specialTotals, overallTotals } = lastSummaryRenderState;
+
+            const aoa = [
+                ['GM FASHIONS', '', '', '', '', ''],
+                ['Sales Summary Report', '', '', '', '', ''],
+                [zoneText, '', '', '', '', ''],
+                [`Report DateTime : ${summaryData.reportDateTime}`, '', '', '', '', '']
+            ];
+            const dateRowIdx = dateLine ? aoa.length : -1;
+            if (dateLine) aoa.push([dateLine, '', '', '', '', '']);
+
+            const headRowIdx = aoa.length;
+            aoa.push(['StoreName', 'TotalBills', 'TotalQuantity', 'Amount', 'Cash', 'Card']);
+
+            const redRows = new Set();
+            if (dateRowIdx !== -1) redRows.add(dateRowIdx);
+
+            regularRows.forEach(r => aoa.push([r.StoreName, r.TotalBills, r.TotalQuantity, r.Amount, r.Cash, r.Card]));
+
+            if (hasSpecial) {
+                const regTotIdx = aoa.length;
+                redRows.add(regTotIdx);
+                aoa.push(['TOTAL', regularTotals.TotalBills, regularTotals.TotalQuantity, regularTotals.Amount, regularTotals.Cash, regularTotals.Card]);
+
+                specialRows.forEach(r => aoa.push([r.StoreName, r.TotalBills, r.TotalQuantity, r.Amount, r.Cash, r.Card]));
+
+                const spTotIdx = aoa.length;
+                redRows.add(spTotIdx);
+                aoa.push(['TOTAL', specialTotals.TotalBills, specialTotals.TotalQuantity, specialTotals.Amount, specialTotals.Cash, specialTotals.Card]);
+            } else {
+                const totIdx = aoa.length;
+                redRows.add(totIdx);
+                aoa.push(['TOTAL', overallTotals.TotalBills, overallTotals.TotalQuantity, overallTotals.Amount, overallTotals.Cash, overallTotals.Card]);
+            }
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!merges'] = aoa.map((_, idx) => (idx < headRowIdx ? { s: { r: idx, c: 0 }, e: { r: idx, c: 5 } } : null)).filter(Boolean);
 
             const borderAll = {
                 top: { style: 'thin', color: { rgb: '000000' } },
@@ -1241,25 +1588,21 @@
                 right: { style: 'thin', color: { rgb: '000000' } }
             };
 
-            const totalRowIdx = aoa.length - 1;
             for (let r = 0; r < aoa.length; r++) {
-                for (let c = 0; c < SALES_COLUMNS.length; c++) {
+                for (let c = 0; c < 6; c++) {
                     const ref = XLSX.utils.encode_cell({ r, c });
                     if (!ws[ref]) ws[ref] = { t: 's', v: '' };
-
-                    const isBanner = r === 0;
-                    const isHeader = r === 1;
-                    const isTotal = r === totalRowIdx;
-                    const isNum = typeof ws[ref].v === 'number';
-
+                    const isBanner = r < headRowIdx;
+                    const isRedRow = redRows.has(r);
                     ws[ref].s = {
                         font: {
                             name: 'Calibri',
-                            sz: 28,
-                            bold: (isBanner || isHeader || isTotal)
+                            sz: r === 0 ? 14 : 12,
+                            bold: isBanner || isRedRow || c === 0,
+                            color: { rgb: isRedRow ? 'ED1C24' : '000000' }
                         },
                         alignment: {
-                            horizontal: isBanner ? 'center' : (isHeader ? 'left' : (isNum ? 'right' : 'left')),
+                            horizontal: 'center',
                             vertical: 'center'
                         },
                         border: borderAll
@@ -1267,11 +1610,10 @@
                 }
             }
 
-            ws['!cols'] = SALES_COLUMNS.map(col => ({ wch: col.excelWch || 11 }));
-
+            ws['!cols'] = [{ wch: 26 }, { wch: 13 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Sales Report');
-            XLSX.writeFile(wb, `${bannerTitle.replace(/[^a-zA-Z0-9]+/g, '_')}.xlsx`);
+            XLSX.utils.book_append_sheet(wb, ws, 'Sales Summary');
+            XLSX.writeFile(wb, 'GM_Fashions_Sales_Summary_Report.xlsx');
         }
     </script>
 </body>
