@@ -421,7 +421,7 @@
             width: auto;
             border-collapse: collapse;
             font-family: Calibri, 'Segoe UI', Arial, sans-serif;
-            font-size: 28px;
+            font-size: 20px;
             color: #000000;
             background: #ffffff;
         }
@@ -438,46 +438,53 @@
 
         table.sales-sheet-table tr.sales-banner-row th {
             text-align: center;
-            font-size: 28px;
+            font-size: 22px;
             font-weight: 700;
-            padding: 5px 8px;
+            padding: 6px 10px;
             text-transform: uppercase;
         }
 
         table.sales-sheet-table tr.sales-col-header th {
-            font-size: 28px;
+            font-size: 20px;
             font-weight: 700;
-            text-align: left;
+            text-align: center;
             position: sticky;
             top: 0;
             z-index: 2;
         }
 
-        table.sales-sheet-table td.align-left { text-align: left; font-size: 28px; font-weight: 400; }
-        table.sales-sheet-table td.align-right { text-align: right; font-size: 28px; font-weight: 400; }
+        table.sales-sheet-table td.align-left { text-align: left; font-size: 20px; font-weight: 400; }
+        table.sales-sheet-table td.align-right { text-align: right; font-size: 20px; font-weight: 400; }
 
-        table.sales-sheet-table th.col-StoreName, table.sales-sheet-table td.col-StoreName { width: 68px; min-width: 64px; max-width: 72px; overflow: hidden; text-overflow: clip; font-weight: 700; }
-        table.sales-sheet-table th.col-Cash, table.sales-sheet-table td.col-Cash,
-        table.sales-sheet-table th.col-Card, table.sales-sheet-table td.col-Card { width: 155px; min-width: 145px; max-width: 168px; overflow: hidden; text-overflow: clip; }
-        table.sales-sheet-table th.col-CCNUsed, table.sales-sheet-table td.col-CCNUsed { width: 72px; min-width: 68px; max-width: 76px; overflow: hidden; text-overflow: clip; }
-        table.sales-sheet-table th.col-CCNIssue, table.sales-sheet-table td.col-CCNIssue { width: 74px; min-width: 70px; max-width: 78px; overflow: hidden; text-overflow: clip; }
-        table.sales-sheet-table th.col-PointsA, table.sales-sheet-table td.col-PointsA { width: 84px; min-width: 78px; max-width: 88px; overflow: hidden; text-overflow: clip; }
-        table.sales-sheet-table th.col-PointsR, table.sales-sheet-table td.col-PointsR { width: 86px; min-width: 80px; max-width: 90px; overflow: hidden; text-overflow: clip; }
-        table.sales-sheet-table th.col-UserName, table.sales-sheet-table td.col-UserName { width: 66px; min-width: 62px; max-width: 72px; overflow: hidden; text-overflow: clip; }
-        table.sales-sheet-table th.col-MRPTotal, table.sales-sheet-table td.col-MRPTotal { width: 84px; min-width: 78px; max-width: 88px; overflow: hidden; text-overflow: clip; }
-        table.sales-sheet-table th.col-NewCustomerType, table.sales-sheet-table td.col-NewCustomerType { width: 74px; min-width: 70px; max-width: 80px; overflow: hidden; text-overflow: clip; }
-
-        table.sales-sheet-table tr.sales-total-row td {
-            font-size: 28px;
+        table.sales-sheet-table th.col-StoreName,
+        table.sales-sheet-table td.col-StoreName {
+            min-width: 140px;
             font-weight: 700;
-            border-top: 1.8px solid #000000;
-            border-bottom: 1.8px solid #000000;
-            position: sticky;
-            bottom: 0;
-            z-index: 2;
         }
 
-        /* ================= SUMMARY REPORT TABLE (CENTER ALIGNED + PHOTO STYLE) ================= */
+        /* Compact Cash & Card columns */
+        table.sales-sheet-table th.col-Cash,
+        table.sales-sheet-table td.col-Cash,
+        table.sales-sheet-table th.col-Card,
+        table.sales-sheet-table td.col-Card {
+            width: 105px;
+            min-width: 92px;
+            max-width: 118px;
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+
+        /* Total row: Black + Bold */
+        table.sales-sheet-table tr.sales-total-row td {
+            font-size: 20px;
+            font-weight: 700;
+            color: #000000;
+            border-top: 2px solid #000000;
+            border-bottom: 2px solid #000000;
+            background: #ffffff;
+        }
+
+        /* ================= SUMMARY REPORT TABLE ================= */
         .summary-sheet-frame {
             display: inline-block;
             background: #ffffff;
@@ -550,17 +557,11 @@
 
         table.summary-sheet-table tr.sum-total-row td {
             font-weight: 700;
-            color: #ed1c24;
+            color: #000000;
             border-top: 1.8px solid #000000;
             border-bottom: 1.8px solid #000000;
             text-align: center;
-        }
-
-        table.summary-sheet-table tr.sum-total-row td.sum-store,
-        table.summary-sheet-table tr.sum-total-row td.sum-num {
-            text-align: center;
-            font-weight: 700;
-            color: #ed1c24;
+            background: #ffffff;
         }
 
         @media print {
@@ -601,28 +602,59 @@
             .table-wrap {
                 overflow: visible !important;
                 max-height: none !important;
+                padding: 0 !important;
             }
 
-            .print-scale-target {
-                transform: scale(var(--print-scale, 0.45));
-                transform-origin: top left;
-                width: calc(100% / var(--print-scale, 0.45));
+            thead {
+                display: table-header-group;
             }
 
-            body.print-single-page .print-scale-target {
-                transform: scale(var(--print-single-scale, var(--print-scale, 0.45)));
-                transform-origin: top left;
-                width: calc(100% / var(--print-single-scale, var(--print-scale, 0.45)));
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            table.sales-sheet-table {
+                width: 100% !important;
+                font-size: 13px !important;
+            }
+
+            table.sales-sheet-table th,
+            table.sales-sheet-table td {
+                padding: 3px 5px !important;
+                font-size: 13px !important;
+                border: 1px solid #000000 !important;
+            }
+
+            table.sales-sheet-table tr.sales-banner-row th {
+                font-size: 15px !important;
+            }
+
+            table.sales-sheet-table th.col-Cash,
+            table.sales-sheet-table td.col-Cash,
+            table.sales-sheet-table th.col-Card,
+            table.sales-sheet-table td.col-Card {
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                padding-left: 4px !important;
+                padding-right: 4px !important;
+            }
+
+            table.sales-sheet-table tr.sales-total-row td,
+            table.summary-sheet-table tr.sum-total-row td {
+                color: #000000 !important;
+                font-weight: 700 !important;
+                background: #ffffff !important;
             }
 
             table.summary-sheet-table th,
             table.summary-sheet-table td {
-                border: 1.5px solid #000000 !important;
+                border: 1px solid #000000 !important;
                 text-align: center !important;
             }
 
-            table.summary-sheet-table tr.sum-date-row th,
-            table.summary-sheet-table tr.sum-total-row td {
+            table.summary-sheet-table tr.sum-date-row th {
                 color: #ed1c24 !important;
             }
         }
@@ -691,13 +723,11 @@
                 <div class="print-scale-box">
                     <label for="printZoomSelect">A4 Print:</label>
                     <select id="printZoomSelect">
-                        <option value="single" selected>1 Page View (Fit All)</option>
-                        <option value="auto">1 Page Wide</option>
+                        <option value="auto" selected>Fit Page (Continuous)</option>
+                        <option value="0.9">90%</option>
                         <option value="0.8">80%</option>
                         <option value="0.7">70%</option>
                         <option value="0.6">60%</option>
-                        <option value="0.5">50%</option>
-                        <option value="0.4">40%</option>
                     </select>
                 </div>
                 <button type="button" class="print-btn" onclick="triggerA4Print('sales')">Print Sheet</button>
@@ -752,8 +782,7 @@
                 <div class="print-scale-box">
                     <label for="sumPrintZoomSelect">A4 Print:</label>
                     <select id="sumPrintZoomSelect">
-                        <option value="single" selected>1 Page View (Fit All)</option>
-                        <option value="auto">1 Page Wide</option>
+                        <option value="auto" selected>Fit Page (Continuous)</option>
                         <option value="0.9">90%</option>
                         <option value="0.8">80%</option>
                         <option value="0.7">70%</option>
@@ -797,6 +826,7 @@
         /* ================= MARGIN & PRINT ================= */
         const marginConfig = { top: 3, bottom: 3, left: 3, right: 3 };
         let activePrintMode = 'sales';
+        let isPreparingPrint = false;
 
         function readMarginsFromInputs(mode = 'sales') {
             const tId = mode === 'summary' ? 'sumMarginTopMm' : 'marginTopMm';
@@ -846,92 +876,34 @@
             applyMarginToPageCSS(mode);
         }
 
-        function getActiveResultWrap() {
-            return document.getElementById(activePrintMode === 'summary' ? 'summaryResult' : 'reportResult');
-        }
-
-        function preparePrintWrapper() {
-            const wrap = getActiveResultWrap();
-            if (!wrap) return null;
-            let target = wrap.querySelector('.print-scale-target');
-            if (!target) {
-                target = document.createElement('div');
-                target.className = 'print-scale-target';
-                while (wrap.firstChild) target.appendChild(wrap.firstChild);
-                wrap.appendChild(target);
-            }
-            return target;
-        }
-
-        function cleanupPrintWrapper() {
-            document.body.classList.remove('print-single-page', 'printing-sales', 'printing-summary');
-            ['reportResult', 'summaryResult'].forEach(id => {
-                const wrap = document.getElementById(id);
-                if (!wrap) return;
-                wrap.style.paddingTop = wrap.style.paddingBottom = wrap.style.paddingLeft = wrap.style.paddingRight = wrap.style.boxSizing = '';
-                const target = wrap.querySelector('.print-scale-target');
-                if (!target) return;
-                target.style.removeProperty('--print-scale');
-                target.style.removeProperty('--print-single-scale');
-                target.style.removeProperty('height');
-                while (target.firstChild) wrap.insertBefore(target.firstChild, target);
-                target.remove();
-            });
-        }
-
-        function applyA4PrintScale() {
-            applyMarginToPageCSS(activePrintMode);
-            const sel = document.getElementById(activePrintMode === 'summary' ? 'sumPrintZoomSelect' : 'printZoomSelect');
-            const wrap = getActiveResultWrap();
-            const target = preparePrintWrapper();
-            if (!target || !sel || !wrap) return;
-            const tbl = target.querySelector('table');
-            if (!tbl) return;
-
-            const mode = sel.value;
-            document.body.classList.toggle('print-single-page', mode === 'single');
-            wrap.style.boxSizing = 'border-box';
-            wrap.style.paddingTop = `${marginConfig.top}mm`;
-            wrap.style.paddingBottom = `${marginConfig.bottom}mm`;
-            wrap.style.paddingLeft = `${marginConfig.left}mm`;
-            wrap.style.paddingRight = `${marginConfig.right}mm`;
-
-            const pxPerMm = 96 / 25.4;
-            const printableWidthPx = Math.max(200, (210 - marginConfig.left - marginConfig.right) * pxPerMm);
-            const printableHeightPx = Math.max(300, (297 - marginConfig.top - marginConfig.bottom) * pxPerMm);
-
-            const tableWidth = tbl.scrollWidth || tbl.offsetWidth || printableWidthPx;
-            const tableHeight = tbl.scrollHeight || tbl.offsetHeight || printableHeightPx;
-            const widthScale = tableWidth > printableWidthPx ? Math.max(0.15, Math.min(1, printableWidthPx / tableWidth)) : 1;
-
-            if (mode !== 'auto' && mode !== 'single') {
-                const manualScale = Number(mode) || 1;
-                target.style.setProperty('--print-scale', String(manualScale));
-                target.style.height = `${Math.ceil(tableHeight * manualScale)}px`;
-                return;
-            }
-
-            target.style.setProperty('--print-scale', String(Number(widthScale.toFixed(4))));
-            if (mode === 'single') {
-                const heightScale = tableHeight > printableHeightPx ? Math.max(0.15, Math.min(1, printableHeightPx / tableHeight)) : 1;
-                const singleScale = Number(Math.min(widthScale, heightScale).toFixed(4));
-                target.style.setProperty('--print-single-scale', String(singleScale));
-                target.style.height = `${Math.ceil(tableHeight * singleScale)}px`;
-            } else {
-                target.style.height = `${Math.ceil(tableHeight * widthScale)}px`;
-            }
+        function cleanupPrintClasses() {
+            document.body.classList.remove('printing-sales', 'printing-summary');
         }
 
         function triggerA4Print(mode = 'sales') {
             activePrintMode = mode;
+            applyMarginToPageCSS(mode);
             document.body.classList.remove('printing-sales', 'printing-summary');
             document.body.classList.add(mode === 'summary' ? 'printing-summary' : 'printing-sales');
-            applyA4PrintScale();
-            setTimeout(() => window.print(), 60);
+            isPreparingPrint = true;
+            requestAnimationFrame(() => {
+                try {
+                    window.print();
+                } finally {
+                    setTimeout(() => {
+                        isPreparingPrint = false;
+                        cleanupPrintClasses();
+                    }, 300);
+                }
+            });
         }
 
-        window.addEventListener('beforeprint', applyA4PrintScale);
-        window.addEventListener('afterprint', cleanupPrintWrapper);
+        window.addEventListener('beforeprint', () => {
+            if (!isPreparingPrint) applyMarginToPageCSS(activePrintMode);
+        });
+        window.addEventListener('afterprint', () => {
+            if (!isPreparingPrint) cleanupPrintClasses();
+        });
 
         /* ================= SHARED HELPERS ================= */
         const LOGO_CANDIDATES = ['./gm-logo.jpeg?v=4', 'gm-logo.jpeg', './gm%20logo.jpeg'];
@@ -1023,21 +995,21 @@
         const SALES_START_ROW_IDX = 5;
         const SALES_END_COL_IDX = 203;
         const SALES_COLUMNS = [
-            { key: 'StoreName',       label: 'StoreName',         matchers: ['storename', 'store name', 'branchname', 'branch name', 'store'], align: 'left', sum: false, excelWch: 8 },
-            { key: 'BillDate',        label: 'BillDate',          matchers: ['billdate', 'bill date', 'date'], align: 'left', sum: false, excelWch: 13 },
-            { key: 'BillTime',        label: 'BillTime',          matchers: ['billtime', 'bill time', 'time'], align: 'left', sum: false, excelWch: 16 },
-            { key: 'BillNumber',      label: 'BillNumber',        matchers: ['billnumber', 'bill number', 'billnum', 'billno', 'bill no'], align: 'left', sum: false, excelWch: 13 },
-            { key: 'Cash',            label: 'Cash',              matchers: ['cash'], align: 'right', sum: true, excelWch: 18 },
-            { key: 'Card',            label: 'Card',              matchers: ['card'], align: 'right', sum: true, excelWch: 18 },
-            { key: 'CreditCard',      label: 'CreditCard',        matchers: ['creditcard', 'credit card', 'creditc'], align: 'right', sum: true, excelWch: 10 },
-            { key: 'CCNUsed',         label: 'CCNUsed',           matchers: ['ccnused', 'ccn used', 'ccnuse'], align: 'right', sum: true, excelWch: 9 },
-            { key: 'CCNIssue',        label: 'CCNIssue',          matchers: ['ccnissue', 'ccn issue', 'ccniss'], align: 'right', sum: true, excelWch: 9 },
-            { key: 'PointsA',         label: 'PointsA',           matchers: ['pointsa', 'points a'], align: 'right', sum: true, excelWch: 10 },
-            { key: 'PointsR',         label: 'PointsR',           matchers: ['pointsr', 'points r'], align: 'right', sum: true, excelWch: 10 },
-            { key: 'Amount',          label: 'Amount',            matchers: ['amount', 'netamount', 'net amount', 'billamount'], align: 'right', sum: true, excelWch: 12 },
-            { key: 'UserName',        label: 'UserName',          matchers: ['username', 'user name', 'userna', 'user'], align: 'left', sum: true, excelWch: 8 },
-            { key: 'MRPTotal',        label: 'MRPTotal',          matchers: ['mrptotal', 'mrp total', 'mrptot', 'mrp'], align: 'right', sum: true, excelWch: 10 },
-            { key: 'NewCustomerType', label: 'New Customer Type', matchers: ['newcustomertype', 'new customer type', 'newcustomert'], align: 'left', sum: false, excelWch: 8 }
+            { key: 'StoreName',       label: 'StoreName',     matchers: ['storename', 'store name', 'branchname', 'branch name', 'store'], align: 'left', sum: false, excelWch: 18 },
+            { key: 'BillDate',        label: 'BillDate',      matchers: ['billdate', 'bill date', 'date'], align: 'left', sum: false, excelWch: 13 },
+            { key: 'BillTime',        label: 'BillTime',      matchers: ['billtime', 'bill time', 'time'], align: 'left', sum: false, excelWch: 16 },
+            { key: 'BillNumber',      label: 'BillNumber',    matchers: ['billnumber', 'bill number', 'billnum', 'billno', 'bill no'], align: 'left', sum: false, excelWch: 13 },
+            { key: 'Cash',            label: 'Cash',          matchers: ['cash'], align: 'right', sum: true, excelWch: 12 },
+            { key: 'Card',            label: 'Card',          matchers: ['card'], align: 'right', sum: true, excelWch: 12 },
+            { key: 'CreditCard',      label: 'CreditCard',    matchers: ['creditcard', 'credit card', 'creditc'], align: 'right', sum: true, excelWch: 12 },
+            { key: 'CCNUsed',         label: 'CCNUsed',       matchers: ['ccnused', 'ccn used', 'ccnuse'], align: 'right', sum: true, excelWch: 10 },
+            { key: 'CCNIssue',        label: 'CCNIssue',      matchers: ['ccnissue', 'ccn issue', 'ccniss'], align: 'right', sum: true, excelWch: 10 },
+            { key: 'PointsA',         label: 'PointsA',       matchers: ['pointsa', 'points a'], align: 'right', sum: true, excelWch: 11 },
+            { key: 'PointsR',         label: 'PointsR',       matchers: ['pointsr', 'points r'], align: 'right', sum: true, excelWch: 11 },
+            { key: 'Amount',          label: 'Amount',        matchers: ['amount', 'netamount', 'net amount', 'billamount'], align: 'right', sum: true, excelWch: 13 },
+            { key: 'UserName',        label: 'UserName',      matchers: ['username', 'user name', 'userna', 'user'], align: 'left', sum: false, excelWch: 12 },
+            { key: 'MRPTotal',        label: 'MRPTotal',      matchers: ['mrptotal', 'mrp total', 'mrptot', 'mrp'], align: 'right', sum: true, excelWch: 13 },
+            { key: 'CustomerType',    label: 'Customer Type', matchers: ['newcustomertype', 'new customer type', 'customertype', 'customer type', 'newcustomert'], align: 'left', sum: false, excelWch: 15 }
         ];
 
         const salesData = { rows: [], fileName: '' };
@@ -1182,7 +1154,7 @@
                 html += `</tr>`;
             });
 
-            html += `<tr class="sales-total-row">${SALES_COLUMNS.map(col => col.sum ? `<td class="align-right col-${col.key}">${escapeHtml(formatNum(totals[col.key]))}</td>` : `<td class="align-left col-${col.key}"></td>`).join('')}</tr></tbody></table>`;
+            html += `<tr class="sales-total-row">${SALES_COLUMNS.map(col => col.sum ? `<td class="align-right col-${col.key}">${escapeHtml(formatNum(totals[col.key]))}</td>` : `<td class="align-left col-${col.key}">${col.key === 'StoreName' ? 'TOTAL' : ''}</td>`).join('')}</tr></tbody></table>`;
             resultEl.innerHTML = html;
             metaEl.innerHTML = `<span>File: <strong>${escapeHtml(salesData.fileName)}</strong> | Bills: <strong>${filtered.length}</strong> / ${salesData.rows.length}</span><span>Cash: <strong>${formatNum(totals.Cash)}</strong> | Card: <strong>${formatNum(totals.Card)}</strong> | Amount: <strong>${formatNum(totals.Amount)}</strong></span>`;
             lastSalesRenderState = { bannerTitle, filtered, totals };
@@ -1199,7 +1171,7 @@
                 const num = parseNum(rawVal);
                 return (!isNaN(num) && rawVal !== '' && col.key !== 'BillNumber') ? num : rawVal;
             })));
-            aoa.push(SALES_COLUMNS.map(col => col.sum ? totals[col.key] : ''));
+            aoa.push(SALES_COLUMNS.map(col => col.sum ? totals[col.key] : (col.key === 'StoreName' ? 'TOTAL' : '')));
 
             const ws = XLSX.utils.aoa_to_sheet(aoa);
             ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: SALES_COLUMNS.length - 1 } }];
@@ -1211,13 +1183,13 @@
                     if (!ws[ref]) ws[ref] = { t: 's', v: '' };
                     const isNum = typeof ws[ref].v === 'number';
                     ws[ref].s = {
-                        font: { name: 'Calibri', sz: 28, bold: (r === 0 || r === 1 || r === totalRowIdx || c === 0) },
-                        alignment: { horizontal: r === 0 ? 'center' : (r === 1 ? 'left' : (isNum ? 'right' : 'left')), vertical: 'center' },
+                        font: { name: 'Calibri', sz: 12, bold: (r === 0 || r === 1 || r === totalRowIdx || c === 0), color: { rgb: '000000' } },
+                        alignment: { horizontal: r === 0 ? 'center' : (r === 1 ? 'center' : (isNum ? 'right' : 'left')), vertical: 'center' },
                         border: borderAll
                     };
                 }
             }
-            ws['!cols'] = SALES_COLUMNS.map(col => ({ wch: col.excelWch || 11 }));
+            ws['!cols'] = SALES_COLUMNS.map(col => ({ wch: col.excelWch || 12 }));
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Sales Report');
             XLSX.writeFile(wb, `${bannerTitle.replace(/[^a-zA-Z0-9]+/g, '_')}.xlsx`);
@@ -1564,17 +1536,14 @@
 
             if (hasSpecial) {
                 const regTotIdx = aoa.length;
-                redRows.add(regTotIdx);
                 aoa.push(['TOTAL', regularTotals.TotalBills, regularTotals.TotalQuantity, regularTotals.Amount, regularTotals.Cash, regularTotals.Card]);
 
                 specialRows.forEach(r => aoa.push([r.StoreName, r.TotalBills, r.TotalQuantity, r.Amount, r.Cash, r.Card]));
 
                 const spTotIdx = aoa.length;
-                redRows.add(spTotIdx);
                 aoa.push(['TOTAL', specialTotals.TotalBills, specialTotals.TotalQuantity, specialTotals.Amount, specialTotals.Cash, specialTotals.Card]);
             } else {
                 const totIdx = aoa.length;
-                redRows.add(totIdx);
                 aoa.push(['TOTAL', overallTotals.TotalBills, overallTotals.TotalQuantity, overallTotals.Amount, overallTotals.Cash, overallTotals.Card]);
             }
 
@@ -1594,11 +1563,12 @@
                     if (!ws[ref]) ws[ref] = { t: 's', v: '' };
                     const isBanner = r < headRowIdx;
                     const isRedRow = redRows.has(r);
+                    const isTotalRow = aoa[r][0] === 'TOTAL';
                     ws[ref].s = {
                         font: {
                             name: 'Calibri',
                             sz: r === 0 ? 14 : 12,
-                            bold: isBanner || isRedRow || c === 0,
+                            bold: isBanner || isTotalRow || c === 0,
                             color: { rgb: isRedRow ? 'ED1C24' : '000000' }
                         },
                         alignment: {
